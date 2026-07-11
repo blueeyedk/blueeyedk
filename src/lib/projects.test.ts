@@ -17,6 +17,15 @@ describe("projects helpers", () => {
     expect(project?.githubUrl).toBe("https://github.com/blueeyedk/RAG");
   });
 
+  it("returns the JobTracker project by slug", () => {
+    const project = getProjectBySlug("jobtracker");
+
+    expect(project).toBeDefined();
+    expect(project?.name).toBe("JobTracker");
+    expect(project?.githubUrl).toBe("https://github.com/blueeyedk/JobTracker");
+    expect(project?.demoUrl).toBe("https://job-tracker-kappa-ruby.vercel.app");
+  });
+
   it("returns undefined for an unknown slug", () => {
     expect(getProjectBySlug("does-not-exist")).toBeUndefined();
   });
@@ -31,10 +40,14 @@ describe("projects helpers", () => {
 
   it("filters projects by category", () => {
     const ragProjects = filterProjectsByCategory(getProjects(), "rag");
+    const webProjects = filterProjectsByCategory(getProjects(), "web");
     const aiProjects = filterProjectsByCategory(getProjects(), "ai");
     const allProjects = filterProjectsByCategory(getProjects(), "all");
 
     expect(ragProjects.every((project) => project.category === "rag")).toBe(
+      true,
+    );
+    expect(webProjects.some((project) => project.slug === "jobtracker")).toBe(
       true,
     );
     expect(aiProjects).toHaveLength(0);
