@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# blueeyedk
 
-## Getting Started
+A portfolio site for codebases built by [blueeyedk](https://github.com/blueeyedk) — RAG pipelines, AI implementations, and other software projects.
 
-First, run the development server:
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Adding a project
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Projects are defined in [`src/data/projects.ts`](src/data/projects.ts). Add a new entry to the `projects` array:
 
-## Learn More
+```typescript
+{
+  slug: "my-project",
+  name: "My Project",
+  tagline: "Short one-liner",
+  description: "Card description shown on the homepage.",
+  longDescription: "Optional longer write-up for the detail page.",
+  highlights: ["Key implementation detail 1", "Key implementation detail 2"],
+  githubUrl: "https://github.com/blueeyedk/my-project",
+  demoUrl: "https://optional-demo.example.com",
+  tags: ["AI", "TypeScript"],
+  category: "ai", // "rag" | "ai" | "web" | "other"
+  techStack: ["TypeScript", "Next.js"],
+  status: "active", // "active" | "in-progress" | "complete"
+  featured: false,
+}
+```
 
-To learn more about Next.js, take a look at the following resources:
+No environment variables or API keys are required — the site reads from this static config.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run test` | Run unit tests |
 
-## Deploy on Vercel
+## Deploy to Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Push this repo to GitHub.
+2. Import the project in the [Vercel dashboard](https://vercel.com/new), or run:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx vercel --prod
+```
+
+No extra configuration is needed for a standard Next.js deployment.
+
+## Stack
+
+- [Next.js](https://nextjs.org/) (App Router)
+- [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/)
+- [shadcn/ui](https://ui.shadcn.com/)
