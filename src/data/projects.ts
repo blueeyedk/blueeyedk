@@ -14,6 +14,9 @@ export const projects: Project[] = [
       "Vector search and retrieval",
       "LLM-grounded responses",
     ],
+    image: "/projects/rag.png",
+    imageAlt:
+      "RAG Knowledge Assistant chat UI with source citations and retrieval status",
     githubUrl: "https://github.com/blueeyedk/RAG",
     tags: ["RAG", "AI", "Python"],
     category: "rag",

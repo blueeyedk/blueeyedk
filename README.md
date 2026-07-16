@@ -23,6 +23,8 @@ Projects are defined in [`src/data/projects.ts`](src/data/projects.ts). Add a ne
   description: "Card description shown on the homepage.",
   longDescription: "Optional longer write-up for the detail page.",
   highlights: ["Key implementation detail 1", "Key implementation detail 2"],
+  image: "/projects/my-project.png", // optional screenshot in public/
+  imageAlt: "Optional alt text for the screenshot",
   githubUrl: "https://github.com/blueeyedk/my-project",
   demoUrl: "https://optional-demo.example.com",
   tags: ["AI", "TypeScript"],
@@ -32,6 +34,8 @@ Projects are defined in [`src/data/projects.ts`](src/data/projects.ts). Add a ne
   featured: false,
 }
 ```
+
+Put screenshots in `public/projects/` and reference them with a path starting with `/projects/`.
 
 No environment variables or API keys are required — the site reads from this static config.
 

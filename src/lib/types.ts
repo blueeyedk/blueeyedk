@@ -8,6 +8,8 @@ export interface Project {
   description: string;
   longDescription?: string;
   highlights?: string[];
+  image?: string;
+  imageAlt?: string;
   githubUrl: string;
   demoUrl?: string;
   tags: string[];

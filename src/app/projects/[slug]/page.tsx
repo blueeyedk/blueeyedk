@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
@@ -73,6 +74,19 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </Badge>
           ))}
         </div>
+
+        {project.image && (
+          <div className="relative mt-8 aspect-[16/10] w-full overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <Image
+              src={project.image}
+              alt={project.imageAlt ?? `${project.name} screenshot`}
+              fill
+              className="object-cover object-top"
+              sizes="(max-width: 768px) 100vw, 768px"
+              priority
+            />
+          </div>
+        )}
 
         <Separator className="my-8" />
 

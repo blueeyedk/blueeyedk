@@ -15,6 +15,8 @@ describe("projects helpers", () => {
     expect(project).toBeDefined();
     expect(project?.name).toBe("RAG");
     expect(project?.githubUrl).toBe("https://github.com/blueeyedk/RAG");
+    expect(project?.image).toBe("/projects/rag.png");
+    expect(project?.imageAlt).toContain("RAG Knowledge Assistant");
   });
 
   it("returns the JobTracker project by slug", () => {

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
 
@@ -25,8 +26,21 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
       className={cn(
         "transition-colors hover:border-primary/30 hover:ring-primary/20",
         featured && "border-primary/20 ring-primary/10",
+        project.image && "pt-0",
       )}
     >
+      {project.image && (
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+          <Image
+            src={project.image}
+            alt={project.imageAlt ?? `${project.name} screenshot`}
+            fill
+            className="object-cover object-top transition-transform duration-300 group-hover/card:scale-[1.02]"
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            priority={featured}
+          />
+        </div>
+      )}
       <CardHeader>
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
