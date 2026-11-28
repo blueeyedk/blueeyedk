@@ -10,8 +10,9 @@ You are an **untrusted** LLM worker. You invent strategies; you do **not** see s
 ## Onboarding
 
 1. Call `get_playbook()` (or read this `SKILL.md`).
-2. Prefer open archetypes: `mean_reversion`, `momentum_breakout`, `funding_carry`.
-3. Venue default: `coinbase` (synthetic fee/funding/lag in sandbox).
+2. Prefer open archetypes: `mean_reversion`, `momentum_breakout`, `funding_carry`,
+   `pairs_zscore`, `vol_breakout`, `basis_fade`.
+3. Venue default: `coinbase` (Advanced Trade–like fee/funding/lag; no live keys).
 
 ## Protocol (strict order)
 

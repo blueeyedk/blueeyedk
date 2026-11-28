@@ -24,4 +24,7 @@ python mcp_server.py --playbook
 
 ## Note
 
-TheKingFisher is stubbed. See `pipeline/thekingfisher/` and plan doc in Project Context.
+TheKingFisher private package is unavailable. Open seam replacements live under
+`pipeline/thekingfisher/` (archetypes, causal signals, MC forensic, Coinbase-like
+venue). Correlation vs live book remains ledger-`PROMOTED` only. See Project
+Context plan + `tkf-stub-replacements.md`.

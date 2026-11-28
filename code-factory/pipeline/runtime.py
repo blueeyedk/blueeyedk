@@ -17,7 +17,8 @@ from .ledger import PersistentLedger
 from .models import ForensicVerdict, LedgerStatus, StrategyRun, ToolResult
 from .oos_gate import OOSGate
 from .safety import ASTSafetyLoader, CausalityGuard, LookAheadBiasError, SecurityError
-from .thekingfisher.interfaces import ArchetypeCatalog, VenueModel
+from .thekingfisher.archetypes import ArchetypeCatalog
+from .thekingfisher.venue import VenueModel
 from .vault import SealedOOSVault, VaultLockError
 
 
@@ -32,7 +33,8 @@ class PipelineRuntime:
         self.root = Path(root)
         self.vault = SealedOOSVault(self.root / "vault")
         self.ledger = PersistentLedger(self.root / "ledger")
-        self.venue = VenueModel(name="coinbase")
+        # Coinbase-like Advanced Trade starter-tier defaults (no live API).
+        self.venue = VenueModel.coinbase()
         self.engine = BacktestEngine(
             venue=self.venue, causality=CausalityGuard(self.venue.open_lag_bars)
         )

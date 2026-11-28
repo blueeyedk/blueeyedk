@@ -4,6 +4,15 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from pipeline.thekingfisher.signals import (
+    atr,
+    funding_sign,
+    prior_high,
+    prior_low,
+    rolling_zscore,
+    spread_zscore,
+)
+
 SignalFn = Callable[[list[dict[str, float]], int, dict[str, Any]], float]
 
 
@@ -12,15 +21,10 @@ def mean_reversion_signal(
 ) -> float:
     window = int(params.get("window", 10))
     z_entry = float(params.get("z_entry", 1.0))
-    if i < window:
+    closes = [float(b["close"]) for b in bars[: i + 1]]
+    z = rolling_zscore(closes, window)
+    if z is None:
         return 0.0
-    closes = [float(b["close"]) for b in bars[i - window + 1 : i + 1]]
-    mean = sum(closes) / len(closes)
-    var = sum((c - mean) ** 2 for c in closes) / max(1, len(closes) - 1)
-    std = var**0.5
-    if std < 1e-12:
-        return 0.0
-    z = (closes[-1] - mean) / std
     if z > z_entry:
         return -1.0
     if z < -z_entry:
@@ -32,15 +36,16 @@ def momentum_breakout_signal(
     bars: list[dict[str, float]], i: int, params: dict[str, Any]
 ) -> float:
     lookback = int(params.get("lookback", 12))
-    if i < lookback:
+    highs = [float(b["high"]) for b in bars[: i + 1]]
+    lows = [float(b["low"]) for b in bars[: i + 1]]
+    ph = prior_high(highs, lookback)
+    pl = prior_low(lows, lookback)
+    if ph is None or pl is None:
         return 0.0
-    highs = [float(b["high"]) for b in bars[i - lookback : i]]
-    prior_high = max(highs)
-    if float(bars[i]["close"]) > prior_high:
+    close = float(bars[i]["close"])
+    if close > ph:
         return 1.0
-    lows = [float(b["low"]) for b in bars[i - lookback : i]]
-    prior_low = min(lows)
-    if float(bars[i]["close"]) < prior_low:
+    if close < pl:
         return -1.0
     return 0.0
 
@@ -50,9 +55,56 @@ def funding_carry_signal(
 ) -> float:
     thr = float(params.get("funding_threshold", 0.0))
     funding = float(bars[i].get("funding", 0.0))
-    if funding > thr:
-        return -1.0  # fade positive funding (open demo heuristic)
-    if funding < -thr:
+    return funding_sign(funding, thr)
+
+
+def pairs_zscore_signal(
+    bars: list[dict[str, float]], i: int, params: dict[str, Any]
+) -> float:
+    """Z-score of close vs pair_close (fixture field); causal prefix only."""
+    window = int(params.get("window", 12))
+    z_entry = float(params.get("z_entry", 1.0))
+    a = [float(b["close"]) for b in bars[: i + 1]]
+    b = [float(b.get("pair_close", b["close"])) for b in bars[: i + 1]]
+    z = spread_zscore(a, b, window)
+    if z is None:
+        return 0.0
+    if z > z_entry:
+        return -1.0
+    if z < -z_entry:
+        return 1.0
+    return 0.0
+
+
+def vol_breakout_signal(
+    bars: list[dict[str, float]], i: int, params: dict[str, Any]
+) -> float:
+    """Break out when |close - prior close| exceeds k * ATR (open demo)."""
+    window = int(params.get("atr_window", 14))
+    k = float(params.get("atr_mult", 1.5))
+    prefix = bars[: i + 1]
+    if len(prefix) < window + 1:
+        return 0.0
+    a = atr(prefix, window)
+    if a is None or a < 1e-12:
+        return 0.0
+    move = float(prefix[-1]["close"]) - float(prefix[-2]["close"])
+    if move > k * a:
+        return 1.0
+    if move < -k * a:
+        return -1.0
+    return 0.0
+
+
+def basis_fade_signal(
+    bars: list[dict[str, float]], i: int, params: dict[str, Any]
+) -> float:
+    """Fade extreme basis (or funding proxy) readings."""
+    thr = float(params.get("basis_threshold", 0.0005))
+    basis = float(bars[i].get("basis", bars[i].get("funding", 0.0)))
+    if basis > thr:
+        return -1.0
+    if basis < -thr:
         return 1.0
     return 0.0
 
@@ -61,6 +113,9 @@ STRATEGY_LIBRARY: dict[str, SignalFn] = {
     "mean_reversion": mean_reversion_signal,
     "momentum_breakout": momentum_breakout_signal,
     "funding_carry": funding_carry_signal,
+    "pairs_zscore": pairs_zscore_signal,
+    "vol_breakout": vol_breakout_signal,
+    "basis_fade": basis_fade_signal,
 }
 
 

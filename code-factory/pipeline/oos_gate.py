@@ -30,7 +30,11 @@ def _series_corr(a: list[float], b: list[float]) -> float:
 
 
 class OOSGate:
-    """Phase 5 blind evaluation against sealed OOS + transfer fixtures."""
+    """Phase 5 blind evaluation against sealed OOS + transfer fixtures.
+
+    Correlation eligibility remains ledger-PROMOTED only (no live book).
+    TODO(thekingfisher): Deep portfolio-risk / live-book adapter when available.
+    """
 
     def __init__(
         self,

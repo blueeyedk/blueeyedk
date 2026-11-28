@@ -6,7 +6,7 @@ import math
 from typing import Any, Callable
 
 from .safety import CausalityGuard
-from .thekingfisher.interfaces import VenueModel
+from .thekingfisher.venue import VenueModel
 
 
 SignalFn = Callable[[list[dict[str, float]], int, dict[str, Any]], float]
@@ -15,7 +15,8 @@ SignalFn = Callable[[list[dict[str, float]], int, dict[str, Any]], float]
 class BacktestEngine:
     """In-sample / OOS backtester with open lag, fees, funding, liquidity hooks.
 
-    TODO(thekingfisher): Replace fee/funding/liquidity model with TKF venue engine.
+    TODO(thekingfisher): Replace with TKF venue / execution engine when available.
+    Live Coinbase (`coinbase-advanced-py`) deferred — synthetic fee model only.
     """
 
     def __init__(
@@ -23,7 +24,7 @@ class BacktestEngine:
         venue: VenueModel | None = None,
         causality: CausalityGuard | None = None,
     ) -> None:
-        self.venue = venue or VenueModel()
+        self.venue = venue or VenueModel.coinbase()
         self.causality = causality or CausalityGuard(
             open_lag_bars=self.venue.open_lag_bars
         )
@@ -47,9 +48,7 @@ class BacktestEngine:
         equity = 0.0
         trades: list[dict[str, Any]] = []
         equity_curve: list[float] = []
-
-        fee_rate = (self.venue.taker_fee_bps / 10_000.0) * cost_multiplier
-        funding_rate = (self.venue.funding_bps_per_8h / 10_000.0) * cost_multiplier
+        fee_rate = self.venue.trade_fee_rate(cost_multiplier)
 
         for i in range(len(bars) - lag - 1):
             raw = guarded(bars, i, params)
@@ -65,10 +64,12 @@ class BacktestEngine:
                 continue
 
             delta = target - position
-            fee = abs(delta) * fee_rate
-            # Mark-to-open path with 1-bar open lag already applied via exec_i.
+            fee = abs(delta) * fee_rate  # unit notional; fee_rate includes slippage
+            # Mark-to-open path with open lag already applied via exec_i.
             ret = (next_open - open_px) / open_px
-            funding = abs(position) * funding_rate / 3.0  # ~per-bar proxy on 8h
+            funding = self.venue.funding_payment(
+                position, bars[exec_i], cost_multiplier=cost_multiplier
+            )
             pnl = position * ret - fee - funding
             equity += pnl
             if abs(delta) > 1e-12:
@@ -93,6 +94,7 @@ class BacktestEngine:
             "trades": trades,
             "equity_curve": equity_curve,
             "cost_multiplier": cost_multiplier,
+            "venue": self.venue.to_dict(),
         }
 
     @staticmethod
@@ -107,5 +109,5 @@ class BacktestEngine:
         std = math.sqrt(var)
         if std < 1e-12:
             return 0.0
-        # Annualization proxy for synthetic bars (~252*24 for hourly-ish).
+        # Annualization proxy for synthetic bars (~252 sessions).
         return (mean / std) * math.sqrt(252.0)

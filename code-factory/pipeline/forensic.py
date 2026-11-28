@@ -5,13 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 from .models import ForensicVerdict
-from .thekingfisher.interfaces import ForensicHeuristics
+from .thekingfisher.forensics import ForensicHeuristics
+
+# Soft findings allow REVISE_ONCE; hard flags kill.
+_SOFT_REASONS = frozenset({"stagnation", "cost_dominated", "mc_skip"})
 
 
 class ForensicAuditor:
     """Analyze IS trade log for fragility before OOS unlock.
 
-    TODO(thekingfisher): Deepen with TKF ForensicAuditor (MC skip/boot, etc.).
+    Uses in-repo MC bootstrap + open heuristics.
+    TODO(thekingfisher): Swap heuristics for TKF ForensicAuditor product.
     """
 
     def __init__(self, heuristics: ForensicHeuristics | None = None) -> None:
@@ -34,8 +38,7 @@ class ForensicAuditor:
                 "detail": scored,
             }
 
-        # Soft issues: allow one revise if not yet used.
-        soft = [r for r in findings if r == "stagnation"]
+        soft = [r for r in findings if r in _SOFT_REASONS]
         if soft and not revise_used:
             return {
                 "verdict": ForensicVerdict.REVISE_ONCE.value,

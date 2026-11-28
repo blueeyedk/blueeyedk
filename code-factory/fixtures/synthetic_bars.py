@@ -30,6 +30,9 @@ def make_bars(
         high = max(open_px, close_px) * (1.0 + abs(shock) * 0.5)
         low = min(open_px, close_px) * (1.0 - abs(shock) * 0.5)
         funding = 0.0001 * math.sin(i / 12.0)
+        # Correlated but distinct "pair" path for pairs_zscore demos.
+        pair_close = close_px * (1.0 + 0.01 * math.sin(i / 10.0 + 0.4))
+        basis = funding + 0.00005 * math.sin(i / 9.0)
         bars.append(
             {
                 "open": open_px,
@@ -38,6 +41,8 @@ def make_bars(
                 "close": close_px,
                 "volume": 1000.0 + 100.0 * abs(shock) * 100,
                 "funding": funding,
+                "pair_close": pair_close,
+                "basis": basis,
             }
         )
         price = close_px
